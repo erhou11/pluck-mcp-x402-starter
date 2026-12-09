@@ -1,0 +1,29 @@
+{
+  "name": "pluck-mcp-x402-starter",
+  "version": "1.0.0",
+  "description": "Zero-dependency starter kit for the Pluck MCP server and Pluck's free preview / paid x402 endpoints for ecommerce and TikTok Shop agents.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "pluck",
+    "mcp",
+    "model-context-protocol",
+    "x402",
+    "usdc",
+    "base",
+    "tiktok-shop",
+    "shopify",
+    "ai-agents"
+  ],
+  "scripts": {
+    "demo": "node src/demo.mjs",
+    "mcp": "node src/mcp-probe.mjs",
+    "preview": "node src/preview-pipeline.mjs",
+    "x402": "node src/x402-probe.mjs",
+    "test": "node --test test/offline.test.mjs",
+    "test:live": "PLUCK_LIVE=1 node --test test/live.test.mjs"
+  }
+}
