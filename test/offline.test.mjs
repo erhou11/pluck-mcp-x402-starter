@@ -61,6 +61,12 @@ test("MCP tools fixture exposes the documented tool set", async () => {
   for (const tool of mcp.tools) {
     assert.equal(tool.inputSchema.type, "object");
   }
+
+  // The metered response is documented with a real capture, not prose.
+  const limited = await readJson("examples/mcp-preview-limit.json");
+  assert.equal(limited.httpStatus, 200);
+  assert.match(limited.response.error, /Free MCP preview limit/);
+  assert.match(limited.response.unlockInstantProPass, /^https:\/\//);
 });
 
 test("README carries the required links, install command and bounty note", async () => {

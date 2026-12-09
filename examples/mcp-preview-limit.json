@@ -1,0 +1,13 @@
+{
+  "capturedAt": "2026-12-09T07:59:23.975Z",
+  "tool": "classify_buyer_intent",
+  "httpStatus": 200,
+  "rpc": "2.0",
+  "response": {
+    "error": "Free MCP preview limit (5 tool calls/day) reached.",
+    "unlockInstantProPass": "https://plucklive.com/api/billing/instant?plan=pass",
+    "proPassOffer": "$5 one-time (zero subscription) unlocks unlimited x-pluck-key access to all 16 MCP & API tools + clean 9:16 TikTok video export.",
+    "payPerCallX402AndMpp": "https://plucklive.com/agents",
+    "pricingPage": "https://plucklive.com/pricing"
+  }
+}

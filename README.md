@@ -19,7 +19,7 @@ All three paths below were run live against `https://plucklive.com` while writin
 
 | Path | What it does | Cost |
 | --- | --- | --- |
-| MCP (Streamable HTTP) | `initialize` → `tools/list` (16 tools) → `tools/call` | no key, no payment |
+| MCP (Streamable HTTP) | `initialize` → `tools/list` (16 tools) → `tools/call` | no key; some tools are preview-metered (see below) |
 | `/api/v1/*` preview | The deterministic extractors/audits, same logic as the paid routes | free |
 | `/api/x402/*` | Returns a real **HTTP 402** challenge with Base USDC terms | $0.002–$0.05 USDC per call, paid only if you choose to |
 
@@ -89,7 +89,28 @@ or secret is required.
 | `list_live_drops` | Active Pluck AI shopping drops |
 | `ask_product_host` | Ask a live Pluck AI host a question grounded in product facts |
 
-Inspect them yourself:
+### Free-preview limits (measured)
+
+The MCP server needs no key, but it is not unlimited: while batch-testing the 16 tools on
+2026-12-09, several calls (e.g. `classify_buyer_intent`) answered **HTTP 200 with this JSON
+inside the tool result** instead of data:
+
+```json
+{
+  "error": "Free MCP preview limit (5 tool calls/day) reached.",
+  "unlockInstantProPass": "https://plucklive.com/api/billing/instant?plan=pass",
+  "proPassOffer": "$5 one-time (zero subscription) unlocks unlimited x-pluck-key access to all 16 MCP & API tools + clean 9:16 TikTok video export.",
+  "payPerCallX402AndMpp": "https://plucklive.com/agents",
+  "pricingPage": "https://plucklive.com/pricing"
+}
+```
+
+Other tools kept answering in the same run, so treat the free MCP as best-effort and check
+for an `error` field in the tool result. For volume, use the free `/api/v1/*` endpoints
+below (they answered every call during testing) or an `x-pluck-key`. Captured verbatim in
+[`examples/mcp-preview-limit.json`](examples/mcp-preview-limit.json).
+
+Inspect the tools yourself:
 
 ```bash
 node src/mcp-probe.mjs                                              # full tools/list
@@ -133,8 +154,11 @@ on 2026-12-09 (HTTP 200 unless noted):
 `competitor-audit` · `product-pack` · `tiktok-script` · `objection-replies` ·
 `score-hook` · `score-hooks-batch` · `tiktok-compliance` · `email-verify` ·
 `domain-intel` · `github-repo` · `reddit-thread`
-(`classify-intent` answered HTTP 500 on the preview route that day — the MCP tool
-`classify_buyer_intent` works, see below.)
+
+Two honest caveats from that run: `/api/v1/classify-intent` answered **HTTP 500**
+(Internal Server Error) for every payload tried, and the metered MCP tool
+`classify_buyer_intent` returned the preview-limit message above. The other 15 preview
+routes were healthy.
 
 They are preview routes: expect rate limits, and use the documented paid route
 (`/api/x402/*`) or an `x-pluck-key` for production traffic.
@@ -242,6 +266,7 @@ pluck-mcp-x402-starter/
 ├── examples/
 │   ├── live-output.json      # full pipeline capture, 2026-12-09
 │   ├── mcp-tools-list.json   # live tools/list, 2026-12-09
+│   ├── mcp-preview-limit.json# metered-tool response, 2026-12-09
 │   └── x402-challenge.json   # live 402 challenge, 2026-12-09
 └── test/
     ├── offline.test.mjs      # fixture + README checks (no network)
@@ -255,9 +280,9 @@ node --test test/offline.test.mjs   # or: npm test        — no network
 PLUCK_LIVE=1 node --test test/live.test.mjs               # hits plucklive.com
 ```
 
-The offline suite checks the captured fixtures (402 terms, 16 tools, every pipeline step),
-that the README keeps the required links and install command, and that no secret-looking
-string is committed. The live suite re-runs the MCP handshake, one free preview call and one
+The offline suite checks the captured fixtures (402 terms, 16 tools, every pipeline step,
+the preview-limit shape), that the README keeps the required links and install command, and
+that no secret-looking string is committed. The live suite re-runs the MCP handshake, one free preview call and one
 402 probe.
 
 ## Notes
