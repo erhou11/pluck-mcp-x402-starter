@@ -23,8 +23,9 @@ All three paths below were run live against `https://plucklive.com` while writin
 | `/api/v1/*` preview | The deterministic extractors/audits, same logic as the paid routes | free |
 | `/api/x402/*` | Returns a real **HTTP 402** challenge with Base USDC terms | $0.002–$0.05 USDC per call, paid only if you choose to |
 
-The captured JSON in [`examples/`](examples) is the unedited output of the scripts in this
-repo from that run.
+The captured JSON in [`examples/`](examples) is verbatim plucklive.com output from that run:
+`src/preview-pipeline.mjs` writes `live-output.json` directly, and the MCP / 402 captures
+come from the same probe calls (`src/mcp-probe.mjs`, `src/x402-probe.mjs`).
 
 ## Quick start
 
